@@ -37,7 +37,7 @@ export default function UpcomingShifts({ shifts, myId, thisWeekOnly, nextOnly })
                     {shift.start_time.slice(0,5)}–{shift.end_time.slice(0,5)}
                   </span>
                   <span style={{ fontWeight: isMe ? 800 : 600, flex: 1, color: isMe ? 'var(--accent)' : undefined }}>
-                    {shift.staff?.full_name}{isMe ? ' (you)' : ''}
+                    {shift.staff?.full_name || 'Open shift'}{isMe ? ' (you)' : ''}
                   </span>
                   {shift.title && <span style={{ color: 'var(--text-dim)', fontSize: '0.78rem' }}>{shift.title}</span>}
                   {shift.is_recurring && <span style={{ fontSize: '0.7rem', color: 'var(--accent)' }}>🔁</span>}

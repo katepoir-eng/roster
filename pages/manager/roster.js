@@ -5,6 +5,7 @@ import { supabase } from '../../lib/supabase';
 import BottomNav from '../../components/BottomNav';
 import UpcomingShifts, { upcomingEnd } from '../../components/UpcomingShifts';
 import NotifyPrompt from '../../components/NotifyPrompt';
+import OpenShifts from '../../components/OpenShifts';
 import SwapLink from '../../components/SwapLink';
 import { format, startOfMonth, endOfMonth, eachDayOfInterval, getDay, isSameDay, isToday, addMonths, subMonths, startOfDay, endOfWeek } from 'date-fns';
 
@@ -107,7 +108,7 @@ export default function ManagerRoster() {
       is_recurring: editShift.is_recurring,
     }).eq('id', editShift.id);
     if (!error) {
-      const moved = previous && previous !== editShift.staff_id;
+      const moved = previous !== editShift.staff_id;
       supabase.from('notifications').insert({
         user_id: editShift.staff_id,
         title: moved ? 'New shift assigned' : 'Shift updated',
@@ -115,7 +116,7 @@ export default function ManagerRoster() {
           ? `You have a new shift on ${format(selectedDay, 'EEE d MMM')}: ${editShift.start_time}–${editShift.end_time}`
           : `Your shift on ${format(selectedDay, 'EEE d MMM')} has been updated: ${editShift.start_time}–${editShift.end_time}`,
       }).then(() => {});
-      if (moved) {
+      if (moved && previous) {
         supabase.from('notifications').insert({
           user_id: previous,
           title: 'Shift removed',
@@ -156,7 +157,7 @@ export default function ManagerRoster() {
   async function deleteShift(id, staffId) {
     if (!confirm('Delete this shift?')) return;
     await supabase.from('shifts').delete().eq('id', id);
-    supabase.from('notifications').insert({
+    if (staffId) supabase.from('notifications').insert({
       user_id: staffId,
       title: 'Shift removed',
       message: `A shift on ${format(selectedDay, 'EEE d MMM')} has been removed.`,
@@ -243,6 +244,7 @@ export default function ManagerRoster() {
 
       <NotifyPrompt />
       <SwapLink manager />
+      <OpenShifts staff={staff} refreshKey={upcomingShifts} onAssigned={() => { fetchShifts(); fetchUpcoming(); }} />
       <UpcomingShifts shifts={upcomingShifts.filter(s => s.date <= format(endOfWeek(new Date(), { weekStartsOn: 1 }), 'yyyy-MM-dd'))} thisWeekOnly />
       <div style={{ height: '1.5rem' }} />
 
@@ -308,7 +310,7 @@ export default function ManagerRoster() {
               <div className="shift-time mono">{shift.start_time.slice(0,5)}–{shift.end_time.slice(0,5)}</div>
               <div className="shift-info">
                 <div className="shift-name">
-                  {shift.staff?.full_name}
+                  {shift.staff?.full_name || 'Open shift'}
                   {shift.is_recurring && <span style={{ marginLeft: '0.4rem', fontSize: '0.7rem', color: 'var(--accent)' }}>🔁</span>}
                 </div>
                 <div className="shift-role">{shift.title || 'Shift'}</div>

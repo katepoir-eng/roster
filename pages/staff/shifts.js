@@ -318,7 +318,7 @@ export default function StaffShifts() {
               <div className="shift-time mono">{shift.start_time.slice(0,5)}–{shift.end_time.slice(0,5)}</div>
               <div className="shift-info">
                 <div className="shift-name" style={{ color: isMe ? 'var(--accent)' : undefined }}>
-                  {shift.staff?.full_name} {isMe && '(you)'}
+                  {shift.staff?.full_name || 'Open shift'} {isMe && '(you)'}
                 </div>
                 <div className="shift-role">{shift.title || 'Shift'}</div>
               </div>

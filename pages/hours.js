@@ -69,7 +69,7 @@ export default function Hours() {
       supabase.from('time_entries').select('*, staff:profiles!time_entries_staff_id_fkey(full_name)')
         .gte('work_date', from).lte('work_date', to).order('work_date'),
       supabase.from('shifts').select('*, staff:profiles!shifts_staff_id_fkey(full_name)')
-        .gte('date', from).lte('date', lastDue).order('date'),
+        .not('staff_id', 'is', null).gte('date', from).lte('date', lastDue).order('date'),
     ]);
     if (entries.error) { setError('Could not load the report. Please try again.'); return; }
     setReport(entries.data);
