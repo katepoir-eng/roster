@@ -139,7 +139,7 @@ export default function Noticeboard() {
   }
 
   function getMentionSuggestions() {
-    const allOption = { id: 'all', full_name: 'all' };
+    const allOption = { id: 'all', full_name: 'everyone' };
     const filtered = [allOption, ...allProfiles].filter(p =>
       p.id !== profile.id &&
       p.full_name.toLowerCase().includes(mentionQuery)
@@ -352,7 +352,7 @@ export default function Noticeboard() {
                   <div style={{ display: 'flex', gap: '0.5rem' }}>
                     <input
                       type="text"
-                      placeholder="Reply… (type @ to mention)"
+                      placeholder="Reply… (@name or @everyone)"
                       value={replyText[thread.id] || ''}
                       onChange={e => handleTextChange(e.target.value, thread.id, thread.id)}
                       onKeyDown={e => e.key === 'Enter' && !showMentions && postReply(thread.id)}
@@ -417,7 +417,7 @@ export default function Noticeboard() {
               <textarea
                 ref={newMsgRef}
                 rows={4}
-                placeholder="Write your message… @name to mention"
+                placeholder="Write your message… @name or @everyone to notify"
                 value={newMessage}
                 onChange={e => handleTextChange(e.target.value, 'new')}
                 style={{ resize: 'none' }}

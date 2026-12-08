@@ -97,6 +97,7 @@ export default function ManagerRoster() {
 
   async function saveEditShift() {
     setSaving(true);
+    const previous = shifts.find(s => s.id === editShift.id)?.staff_id;
     const { error } = await supabase.from('shifts').update({
       staff_id: editShift.staff_id,
       start_time: editShift.start_time,
@@ -106,11 +107,21 @@ export default function ManagerRoster() {
       is_recurring: editShift.is_recurring,
     }).eq('id', editShift.id);
     if (!error) {
+      const moved = previous && previous !== editShift.staff_id;
       supabase.from('notifications').insert({
         user_id: editShift.staff_id,
-        title: 'Shift updated',
-        message: `Your shift on ${format(selectedDay, 'EEE d MMM')} has been updated: ${editShift.start_time}–${editShift.end_time}`,
+        title: moved ? 'New shift assigned' : 'Shift updated',
+        message: moved
+          ? `You have a new shift on ${format(selectedDay, 'EEE d MMM')}: ${editShift.start_time}–${editShift.end_time}`
+          : `Your shift on ${format(selectedDay, 'EEE d MMM')} has been updated: ${editShift.start_time}–${editShift.end_time}`,
       }).then(() => {});
+      if (moved) {
+        supabase.from('notifications').insert({
+          user_id: previous,
+          title: 'Shift removed',
+          message: `Your shift on ${format(selectedDay, 'EEE d MMM')} has been given to someone else.`,
+        }).then(() => {});
+      }
       fetchShifts(); fetchUpcoming();
       setEditShift(null);
     }
