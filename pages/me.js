@@ -3,6 +3,7 @@ import { useRouter } from 'next/router';
 import { useEffect, useState } from 'react';
 import { supabase } from '../lib/supabase';
 import { announceUnreadChanged, countUnread, applyAppBadge, badgeSupported, notificationPermission, askForNotificationPermission } from '../lib/unread';
+import { registerDevice, forgetDevice, pushSupported } from '../lib/push';
 import BottomNav from '../components/BottomNav';
 import { format, parseISO } from 'date-fns';
 
@@ -117,6 +118,7 @@ export default function Me() {
     const result = await askForNotificationPermission();
     setBadgePermission(result);
     if (result === 'granted') {
+      await registerDevice();
       const c = await countUnread(profile);
       await applyAppBadge(c.total);
       setBadgeMsg(c.total > 0
@@ -131,7 +133,15 @@ export default function Me() {
     }
   }
 
+  async function sendTest() {
+    setBadgeMsg('');
+    if (!(await registerDevice())) { setBadgeMsg('This phone is not set up yet. Close the app, open it again and retry.'); return; }
+    const { error } = await supabase.from('notifications').insert({ user_id: profile.id, title: 'Test notification', message: 'Notifications are working on this phone.' });
+    setBadgeMsg(error ? 'Could not send the test.' : 'Test sent. It should appear within a minute.');
+  }
+
   async function handleSignOut() {
+    await forgetDevice();
     await signOut();
     router.replace('/');
   }
@@ -315,16 +325,19 @@ export default function Me() {
 
           {/* Home screen alerts */}
           <div className="card" style={{ marginBottom: '1rem' }}>
-            <div style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-dim)', marginBottom: '0.6rem' }}>Home Screen Alerts</div>
+            <div style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-dim)', marginBottom: '0.6rem' }}>Phone Notifications</div>
             <p style={{ fontSize: '0.82rem', color: 'var(--text-dim)', lineHeight: 1.5, marginBottom: '0.8rem' }}>
-              Puts a green dot on the Roster icon on your home screen whenever a new alert or noticeboard post is waiting.
+              Get shift changes, swap requests and noticeboard messages on this phone, even when the app is closed. On iPhone, add Roster to your home screen first and open it from there.
             </p>
             {badgePermission === 'granted' ? (
-              <div style={{ fontSize: '0.88rem', color: 'var(--accent)', fontWeight: 700 }}>✓ Turned on</div>
+              <>
+                <div style={{ fontSize: '0.88rem', color: 'var(--accent)', fontWeight: 700, marginBottom: '0.6rem' }}>✓ Turned on</div>
+                {pushSupported() && <button className="btn btn-ghost btn-full" onClick={sendTest}>Send me a test</button>}
+              </>
             ) : (
               <button className="btn btn-ghost btn-full" onClick={enableHomeScreenAlerts}
                 style={{ borderColor: 'var(--accent)', color: 'var(--accent)' }}>
-                🔔 Turn on home screen alerts
+                🔔 Turn on notifications
               </button>
             )}
             {badgeMsg && (

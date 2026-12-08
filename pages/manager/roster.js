@@ -3,7 +3,10 @@ import { useRouter } from 'next/router';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../lib/supabase';
 import BottomNav from '../../components/BottomNav';
-import { format, startOfMonth, endOfMonth, eachDayOfInterval, getDay, isSameDay, isToday, addMonths, subMonths, addWeeks, startOfDay } from 'date-fns';
+import UpcomingShifts, { upcomingEnd } from '../../components/UpcomingShifts';
+import NotifyPrompt from '../../components/NotifyPrompt';
+import SwapLink from '../../components/SwapLink';
+import { format, startOfMonth, endOfMonth, eachDayOfInterval, getDay, isSameDay, isToday, addMonths, subMonths, startOfDay, endOfWeek } from 'date-fns';
 
 export default function ManagerRoster() {
   const { profile, loading } = useAuth();
@@ -64,10 +67,10 @@ export default function ManagerRoster() {
 
   async function fetchUpcoming() {
     const today = format(startOfDay(new Date()), 'yyyy-MM-dd');
-    const sixWeeks = format(addWeeks(new Date(), 6), 'yyyy-MM-dd');
+    const lastDay = format(upcomingEnd(), 'yyyy-MM-dd');
     const { data } = await supabase.from('shifts')
       .select('*, staff:profiles!shifts_staff_id_fkey(full_name)')
-      .gte('date', today).lte('date', sixWeeks)
+      .gte('date', today).lte('date', lastDay)
       .order('date').order('start_time');
     setUpcomingShifts(data || []);
   }
@@ -216,11 +219,6 @@ export default function ManagerRoster() {
   const dayShifts = shifts.filter(s => s.date === format(selectedDay, 'yyyy-MM-dd'));
   const dayUnavailable = unavailability[format(selectedDay, 'yyyy-MM-dd')] || [];
   const lastMonthName = format(subMonths(currentMonth, 1), 'MMMM');
-  const upcomingByDate = {};
-  upcomingShifts.forEach(s => {
-    if (!upcomingByDate[s.date]) upcomingByDate[s.date] = [];
-    upcomingByDate[s.date].push(s);
-  });
 
   return (
     <div className="container page-content">
@@ -231,6 +229,11 @@ export default function ManagerRoster() {
         </div>
         <button className="btn btn-primary" onClick={() => setShowAddModal(true)}>+ Shift</button>
       </div>
+
+      <NotifyPrompt />
+      <SwapLink manager />
+      <UpcomingShifts shifts={upcomingShifts.filter(s => s.date <= format(endOfWeek(new Date(), { weekStartsOn: 1 }), 'yyyy-MM-dd'))} thisWeekOnly />
+      <div style={{ height: '1.5rem' }} />
 
       {/* Month navigation */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.8rem' }}>
@@ -313,33 +316,7 @@ export default function ManagerRoster() {
         )}
       </div>
 
-      {/* Upcoming 6 weeks */}
-      <div style={{ marginTop: '2rem', marginBottom: '0.6rem' }}>
-        <div style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-dim)' }}>
-          Upcoming — Next 6 Weeks
-        </div>
-      </div>
-      {Object.keys(upcomingByDate).length === 0 ? (
-        <div className="empty-state"><p>No upcoming shifts scheduled.</p></div>
-      ) : (
-        Object.entries(upcomingByDate).map(([date, dayShifts]) => (
-          <div key={date} style={{ marginBottom: '0.8rem' }}>
-            <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.3rem' }}>
-              {isToday(new Date(date + 'T12:00:00')) ? '📍 Today' : format(new Date(date + 'T12:00:00'), 'EEE d MMM')}
-            </div>
-            {dayShifts.map(shift => (
-              <div key={shift.id} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.3rem 0', borderBottom: '1px solid var(--border)', fontSize: '0.85rem' }}>
-                <span style={{ color: 'var(--text-dim)', fontFamily: 'monospace', fontSize: '0.8rem', flexShrink: 0 }}>
-                  {shift.start_time.slice(0,5)}–{shift.end_time.slice(0,5)}
-                </span>
-                <span style={{ fontWeight: 600, flex: 1 }}>{shift.staff?.full_name}</span>
-                {shift.title && <span style={{ color: 'var(--text-dim)', fontSize: '0.78rem' }}>{shift.title}</span>}
-                {shift.is_recurring && <span style={{ fontSize: '0.7rem', color: 'var(--accent)' }}>🔁</span>}
-              </div>
-            ))}
-          </div>
-        ))
-      )}
+      <UpcomingShifts shifts={upcomingShifts} nextOnly />
 
       {/* Add Shift Modal */}
       {showAddModal && (

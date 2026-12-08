@@ -3,6 +3,7 @@ import { useEffect } from 'react';
 import { AuthProvider, useAuth } from '../context/AuthContext';
 import { supabase } from '../lib/supabase';
 import { countUnread, applyAppBadge, UNREAD_EVENT } from '../lib/unread';
+import { registerDevice } from '../lib/push';
 import MarketBanner from '../components/MarketBanner';
 import '../styles/globals.css';
 
@@ -11,6 +12,11 @@ import '../styles/globals.css';
 // and clears it again once they have caught up.
 function AppBadgeManager() {
   const { profile } = useAuth();
+
+  // Keeps this phone registered to whoever is signed in.
+  useEffect(() => {
+    if (profile) registerDevice();
+  }, [profile?.id]);
 
   useEffect(() => {
     let cancelled = false;

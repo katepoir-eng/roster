@@ -3,7 +3,10 @@ import { useRouter } from 'next/router';
 import { useAuth } from '../../context/AuthContext';
 import { supabase } from '../../lib/supabase';
 import BottomNav from '../../components/BottomNav';
-import { format, startOfMonth, endOfMonth, eachDayOfInterval, getDay, isSameDay, isToday, isFuture, parseISO, addMonths, subMonths, addWeeks, startOfDay } from 'date-fns';
+import UpcomingShifts, { upcomingEnd } from '../../components/UpcomingShifts';
+import NotifyPrompt from '../../components/NotifyPrompt';
+import SwapLink from '../../components/SwapLink';
+import { format, startOfMonth, endOfMonth, eachDayOfInterval, getDay, isSameDay, isToday, isFuture, parseISO, addMonths, subMonths, startOfDay } from 'date-fns';
 
 export default function StaffShifts() {
   const { profile, realProfile, loading } = useAuth();
@@ -16,6 +19,10 @@ export default function StaffShifts() {
   const [allStaff, setAllStaff] = useState([]);
   const [targetStaff, setTargetStaff] = useState('');
   const [submitting, setSubmitting] = useState(false);
+  const [swapKind, setSwapKind] = useState('takeover');
+  const [theirShifts, setTheirShifts] = useState([]);
+  const [targetShift, setTargetShift] = useState('');
+  const [swapError, setSwapError] = useState('');
   const [latestThread, setLatestThread] = useState(null);
   const [hasUnread, setHasUnread] = useState(false);
 
@@ -52,7 +59,7 @@ export default function StaffShifts() {
   }
 
   async function fetchStaff() {
-    const { data } = await supabase.from('profiles').select('*').eq('role', 'staff').neq('id', profile.id);
+    const { data } = await supabase.from('profiles').select('*').neq('id', profile.id).order('full_name');
     setAllStaff(data || []);
   }
 
@@ -97,34 +104,58 @@ export default function StaffShifts() {
 
   async function fetchUpcoming() {
     const today = format(startOfDay(new Date()), 'yyyy-MM-dd');
-    const sixWeeks = format(addWeeks(new Date(), 6), 'yyyy-MM-dd');
+    const lastDay = format(upcomingEnd(), 'yyyy-MM-dd');
     const { data } = await supabase.from('shifts')
       .select('*, staff:profiles!shifts_staff_id_fkey(full_name)')
-      .gte('date', today).lte('date', sixWeeks)
+      .gte('date', today).lte('date', lastDay)
       .order('date').order('start_time');
     setUpcomingShifts(data || []);
   }
 
+  useEffect(() => {
+    setTargetShift('');
+    setTheirShifts([]);
+    if (swapKind !== 'swap' || !targetStaff) return;
+    supabase.from('shifts').select('*').eq('staff_id', targetStaff)
+      .gt('date', format(new Date(), 'yyyy-MM-dd')).order('date').limit(20)
+      .then(({ data }) => setTheirShifts(data || []));
+  }, [swapKind, targetStaff]);
+
+  function openSwap(shift) {
+    setSelectedShift(shift); setSwapKind('takeover'); setTargetStaff(''); setTargetShift('');
+    setSwapNote(''); setSwapError(''); setShowSwapModal(true);
+  }
+
   async function requestSwap() {
-    setSubmitting(true);
+    setSubmitting(true); setSwapError('');
+    const me = realProfile?.id || profile.id;
+    const { data: waiting } = await supabase.from('swap_requests').select('id')
+      .eq('shift_id', selectedShift.id).eq('status', 'pending');
+    if (waiting?.length) {
+      setSubmitting(false); setSwapError('You already have a request waiting for this shift.'); return;
+    }
     const { error } = await supabase.from('swap_requests').insert({
-      requester_id: realProfile?.id || profile.id,
+      requester_id: me,
       shift_id: selectedShift.id,
-      target_staff_id: targetStaff || null,
+      kind: swapKind,
+      target_staff_id: targetStaff,
+      target_shift_id: swapKind === 'swap' ? targetShift : null,
       note: swapNote,
     });
-    const { data: managers } = await supabase.from('profiles').select('id').in('role', ['manager','admin']);
-    if (managers) {
-      await supabase.from('notifications').insert(
-        managers.map(m => ({
-          user_id: m.id,
-          title: 'New swap request',
-          message: `${profile.full_name} requested a swap for ${format(parseISO(selectedShift.date), 'EEE d MMM')} ${selectedShift.start_time.slice(0,5)}–${selectedShift.end_time.slice(0,5)}`,
-        }))
-      );
+    if (error) {
+      setSubmitting(false); setSwapError('Could not send the request. Please try again.'); return;
     }
+    const { data: managers } = await supabase.from('profiles').select('id').in('role', ['manager','admin']);
+    const when = `${format(parseISO(selectedShift.date), 'EEE d MMM')} ${selectedShift.start_time.slice(0,5)}–${selectedShift.end_time.slice(0,5)}`;
+    await supabase.from('notifications').insert([
+      { user_id: targetStaff, title: 'Can you help with a shift?', message: `${profile.full_name} is asking you to ${swapKind === 'swap' ? 'swap shifts' : 'take over a shift'}: ${when}. Open Swap requests on My Shifts to answer.` },
+      ...(managers || []).filter(m => m.id !== targetStaff && m.id !== me).map(m => ({
+        user_id: m.id, title: 'New swap request', message: `${profile.full_name} sent a swap request for ${when}.`,
+      })),
+    ]);
     setSubmitting(false);
-    if (!error) { setShowSwapModal(false); setSwapNote(''); setTargetStaff(''); }
+    setShowSwapModal(false);
+    alert('Request sent. The shift stays yours until a manager approves it.');
   }
 
   function groupByDate(shifts) {
@@ -147,13 +178,6 @@ export default function StaffShifts() {
   const selectedDateStr = format(teamSelectedDay, 'yyyy-MM-dd');
   const teamDayShifts = teamShifts.filter(s => s.date === selectedDateStr);
   const teamDayUnavail = teamUnavail[selectedDateStr] || [];
-
-  // Upcoming grouped by date
-  const upcomingByDate = {};
-  upcomingShifts.forEach(s => {
-    if (!upcomingByDate[s.date]) upcomingByDate[s.date] = [];
-    upcomingByDate[s.date].push(s);
-  });
 
   return (
     <div className="container page-content">
@@ -186,6 +210,11 @@ export default function StaffShifts() {
         </div>
       )}
 
+      <NotifyPrompt />
+      <SwapLink />
+      <UpcomingShifts shifts={upcomingShifts} myId={realProfile?.id || profile.id} thisWeekOnly />
+      <div style={{ height: '1.5rem' }} />
+
       {/* My Shifts */}
       <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem' }}>
         {['upcoming', 'this month'].map(v => (
@@ -215,7 +244,7 @@ export default function StaffShifts() {
                 </div>
                 {isFuture(parseISO(date)) && (
                   <button className="btn btn-ghost" style={{ padding: '0.4rem 0.7rem', fontSize: '0.78rem' }}
-                    onClick={() => { setSelectedShift(shift); setShowSwapModal(true); }}>
+                    onClick={() => openSwap(shift)}>
                     Swap
                   </button>
                 )}
@@ -298,37 +327,7 @@ export default function StaffShifts() {
         })
       )}
 
-      {/* ── Upcoming 6 Weeks ── */}
-      <div style={{ marginTop: '2rem', marginBottom: '0.6rem' }}>
-        <div style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-dim)' }}>
-          Upcoming — Next 6 Weeks
-        </div>
-      </div>
-      {Object.keys(upcomingByDate).length === 0 ? (
-        <div className="empty-state"><p>No upcoming shifts scheduled.</p></div>
-      ) : (
-        Object.entries(upcomingByDate).map(([date, dayShifts]) => (
-          <div key={date} style={{ marginBottom: '0.8rem' }}>
-            <div style={{ fontSize: '0.75rem', fontWeight: 700, color: 'var(--text-dim)', textTransform: 'uppercase', letterSpacing: '0.06em', marginBottom: '0.3rem' }}>
-              {isToday(new Date(date + 'T12:00:00')) ? '📍 Today' : format(new Date(date + 'T12:00:00'), 'EEE d MMM')}
-            </div>
-            {dayShifts.map(shift => {
-              const isMe = shift.staff_id === (realProfile?.id || profile.id);
-              return (
-                <div key={shift.id} style={{ display: 'flex', alignItems: 'center', gap: '0.6rem', padding: '0.3rem 0', borderBottom: '1px solid var(--border)', fontSize: '0.85rem' }}>
-                  <span style={{ color: 'var(--text-dim)', fontFamily: 'monospace', fontSize: '0.8rem', flexShrink: 0 }}>
-                    {shift.start_time.slice(0,5)}–{shift.end_time.slice(0,5)}
-                  </span>
-                  <span style={{ fontWeight: isMe ? 800 : 600, flex: 1, color: isMe ? 'var(--accent)' : undefined }}>
-                    {shift.staff?.full_name}{isMe ? ' (you)' : ''}
-                  </span>
-                  {shift.title && <span style={{ color: 'var(--text-dim)', fontSize: '0.78rem' }}>{shift.title}</span>}
-                </div>
-              );
-            })}
-          </div>
-        ))
-      )}
+      <UpcomingShifts shifts={upcomingShifts} myId={realProfile?.id || profile.id} nextOnly />
 
       {/* Swap modal */}
       {showSwapModal && selectedShift && (
@@ -339,18 +338,35 @@ export default function StaffShifts() {
             <p style={{ color: 'var(--text-dim)', fontSize: '0.85rem', marginBottom: '1.2rem' }}>
               {format(parseISO(selectedShift.date), 'EEE d MMM')} · {selectedShift.start_time.slice(0,5)}–{selectedShift.end_time.slice(0,5)}
             </p>
+            <div style={{ display: 'flex', gap: '0.5rem', marginBottom: '1rem' }}>
+              {[['takeover', 'Someone takes it'], ['swap', 'Swap shifts']].map(([k, text]) => (
+                <button key={k} className={`btn ${swapKind === k ? 'btn-primary' : 'btn-ghost'}`} style={{ flex: 1, padding: '0.6rem' }}
+                  onClick={() => setSwapKind(k)}>{text}</button>
+              ))}
+            </div>
             <div className="form-group">
-              <label>Swap with (optional)</label>
+              <label>{swapKind === 'swap' ? 'Swap with' : 'Who should take it?'}</label>
               <select value={targetStaff} onChange={e => setTargetStaff(e.target.value)}>
-                <option value="">Anyone / Manager decides</option>
+                <option value="">Choose a person…</option>
                 {allStaff.map(s => <option key={s.id} value={s.id}>{s.full_name}</option>)}
               </select>
             </div>
+            {swapKind === 'swap' && targetStaff && (
+              <div className="form-group">
+                <label>Which of their shifts will you work?</label>
+                <select value={targetShift} onChange={e => setTargetShift(e.target.value)}>
+                  <option value="">{theirShifts.length ? 'Choose a shift…' : 'They have no upcoming shifts'}</option>
+                  {theirShifts.map(s => <option key={s.id} value={s.id}>{format(parseISO(s.date), 'EEE d MMM')} {s.start_time.slice(0,5)}–{s.end_time.slice(0,5)}</option>)}
+                </select>
+              </div>
+            )}
             <div className="form-group">
               <label>Reason / Note</label>
               <textarea rows={2} value={swapNote} onChange={e => setSwapNote(e.target.value)} placeholder="Why do you need to swap?" style={{ resize: 'none' }} />
             </div>
-            <button className="btn btn-primary btn-full" onClick={requestSwap} disabled={submitting}>
+            {swapError && <p style={{ color: 'var(--danger)', marginBottom: '0.6rem' }}>{swapError}</p>}
+            <button className="btn btn-primary btn-full" onClick={requestSwap}
+              disabled={submitting || !targetStaff || (swapKind === 'swap' && !targetShift)}>
               {submitting ? 'Submitting…' : 'Submit Request'}
             </button>
           </div>
