@@ -382,3 +382,66 @@ input:focus, select:focus, textarea:focus {
   0%, 100% { box-shadow: 0 0 0 2px rgba(34, 197, 94, 0.3); }
   50% { box-shadow: 0 0 0 6px rgba(34, 197, 94, 0); }
 }
+
+/* the banner doubles as a market switcher for people in more than one market */
+button.market-banner-inner {
+  width: 100%;
+  background: transparent;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.market-banner-caret {
+  margin-left: auto;
+  font-size: 0.6rem;
+  opacity: 0.9;
+}
+
+.market-banner-hint + .market-banner-caret {
+  margin-left: 0.4rem;
+}
+
+.market-switcher {
+  background: rgba(0,0,0,0.35);
+}
+
+.market-switcher-row {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  width: 100%;
+  max-width: 480px;
+  margin: 0 auto;
+  padding: 0.85rem 1rem;
+  background: transparent;
+  border: 0;
+  border-top: 1px solid rgba(255,255,255,0.18);
+  color: #fff;
+  font: inherit;
+  font-size: 0.9rem;
+  text-align: left;
+  cursor: pointer;
+}
+
+.market-switcher-row.is-active {
+  background: rgba(255,255,255,0.14);
+  font-weight: 800;
+}
+
+.market-switcher-dot {
+  width: 16px;
+  height: 16px;
+  border-radius: 5px;
+  flex-shrink: 0;
+}
+
+.market-switcher-label {
+  flex: 1;
+}
+
+.market-switcher-check {
+  font-weight: 800;
+}
