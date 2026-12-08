@@ -248,7 +248,7 @@ export default function Noticeboard() {
       {/* Team Status */}
       {teamStatus.length > 0 && (
         <div className="card" style={{ marginBottom: '1rem' }}>
-          <div style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-dim)', marginBottom: '0.6rem' }}>
+          <div className="section-title" style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-dim)', marginBottom: '0.6rem' }}>
             Team Status
           </div>
           {teamStatus.map(member => {

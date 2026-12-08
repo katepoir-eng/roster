@@ -22,11 +22,11 @@ export default function UpcomingShifts({ shifts, myId, thisWeekOnly, nextOnly })
     return (
       <div key={section.title} style={{ marginTop: section.title === 'This Week' ? 0 : '2rem' }}>
         <h2 style={{ fontWeight: 800, fontSize: '1.15rem' }}>{section.title}</h2>
-        <div style={{ ...label, marginBottom: '0.8rem' }}>{section.range}</div>
+        <div className="section-title" style={{ ...label, marginBottom: '0.8rem' }}>{section.range}</div>
         {section.list.length === 0 && <p style={{ color: 'var(--text-dim)', fontSize: '0.9rem' }}>{section.empty}</p>}
         {Object.entries(byDate).map(([date, dayShifts]) => (
           <div key={date} style={{ marginBottom: '0.8rem' }}>
-            <div style={{ ...label, marginBottom: '0.3rem' }}>
+            <div className="section-title" style={{ ...label, marginBottom: '0.3rem' }}>
               {date === format(today, 'yyyy-MM-dd') ? '📍 Today' : format(new Date(date + 'T12:00:00'), 'EEE d MMM')}
             </div>
             {dayShifts.map(shift => {

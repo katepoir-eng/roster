@@ -182,7 +182,7 @@ export default function Me() {
             </div>
           ) : (
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <div style={{ fontWeight: 800, fontSize: '1.2rem' }}>{profile.full_name}</div>
+              <div className="month-title" style={{ fontWeight: 800, fontSize: '1.2rem' }}>{profile.full_name}</div>
               <button onClick={() => setEditingName(true)} style={{ background: 'none', color: 'var(--text-dim)', fontSize: '0.8rem', padding: '0.1rem 0.3rem' }}>✏️</button>
             </div>
           )}
@@ -236,7 +236,7 @@ export default function Me() {
         <>
           {/* Availability */}
           <div className="card" style={{ marginBottom: '1rem' }}>
-            <div style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-dim)', marginBottom: '0.6rem' }}>
+            <div className="section-title" style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-dim)', marginBottom: '0.6rem' }}>
               My Availability
             </div>
             <p style={{ fontSize: '0.82rem', color: 'var(--text-dim)', marginBottom: '0.8rem' }}>
@@ -250,7 +250,7 @@ export default function Me() {
 
           {/* Change Password — everyone */}
           <div className="card" style={{ marginBottom: '1rem' }}>
-            <div style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-dim)', marginBottom: '0.8rem' }}>
+            <div className="section-title" style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-dim)', marginBottom: '0.8rem' }}>
               Change Password
             </div>
             <div className="form-group">
@@ -278,7 +278,7 @@ export default function Me() {
           {/* Staff View Mode — manager only */}
           {isReallyManager && (
             <div className="card" style={{ marginBottom: '1rem' }}>
-              <div style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-dim)', marginBottom: '0.6rem' }}>
+              <div className="section-title" style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-dim)', marginBottom: '0.6rem' }}>
                 View Mode
               </div>
               <p style={{ fontSize: '0.82rem', color: 'var(--text-dim)', marginBottom: '0.8rem' }}>
@@ -295,7 +295,7 @@ export default function Me() {
           {/* Shift preference — staff only */}
           {(!isReallyManager || staffViewMode) && (
             <div className="card" style={{ marginBottom: '1rem' }}>
-              <div style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-dim)', marginBottom: '0.8rem' }}>
+              <div className="section-title" style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-dim)', marginBottom: '0.8rem' }}>
                 Shift Preference
               </div>
               <p style={{ fontSize: '0.82rem', color: 'var(--text-dim)', marginBottom: '0.8rem' }}>
@@ -325,7 +325,7 @@ export default function Me() {
 
           {/* Home screen alerts */}
           <div className="card" style={{ marginBottom: '1rem' }}>
-            <div style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-dim)', marginBottom: '0.6rem' }}>Phone Notifications</div>
+            <div className="section-title" style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-dim)', marginBottom: '0.6rem' }}>Phone Notifications</div>
             <p style={{ fontSize: '0.82rem', color: 'var(--text-dim)', lineHeight: 1.5, marginBottom: '0.8rem' }}>
               Get shift changes, swap requests and noticeboard messages on this phone, even when the app is closed. On iPhone, add Roster to your home screen first and open it from there.
             </p>
@@ -352,7 +352,7 @@ export default function Me() {
           
           {/* Install App */}
           <div className="card" style={{ marginBottom: '1rem' }}>
-            <div style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-dim)', marginBottom: '0.6rem' }}>Install App</div>
+            <div className="section-title" style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-dim)', marginBottom: '0.6rem' }}>Install App</div>
             <p style={{ fontSize: '0.88rem', color: 'var(--text-dim)', lineHeight: 1.5 }}>
               On <strong style={{ color: 'var(--text)' }}>iPhone</strong>: tap the Share icon in Safari → "Add to Home Screen"<br />
               On <strong style={{ color: 'var(--text)' }}>Android</strong>: tap the menu (⋮) in Chrome → "Add to Home Screen"

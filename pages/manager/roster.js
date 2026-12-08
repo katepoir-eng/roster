@@ -235,7 +235,7 @@ export default function ManagerRoster() {
     <div className="container page-content">
       <div className="page-header">
         <div>
-          <div style={{ fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-dim)' }}>Manager</div>
+          <div className="section-title" style={{ fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-dim)' }}>Manager</div>
           <h1>Roster</h1>
         </div>
         <button className="btn btn-primary" onClick={() => setShowAddModal(true)}>+ Shift</button>
@@ -249,7 +249,7 @@ export default function ManagerRoster() {
       {/* Month navigation */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.8rem' }}>
         <button className="btn btn-ghost" style={{ padding: '0.4rem 0.8rem' }} onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}>‹</button>
-        <span style={{ fontWeight: 700, fontSize: '1rem' }}>{format(currentMonth, 'MMMM yyyy')}</span>
+        <span className="month-title" style={{ fontWeight: 700, fontSize: '1.1rem' }}>{format(currentMonth, 'MMMM yyyy')}</span>
         <button className="btn btn-ghost" style={{ padding: '0.4rem 0.8rem' }} onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}>›</button>
       </div>
 

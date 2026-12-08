@@ -133,7 +133,7 @@ export default function Availability() {
       {/* Month navigation */}
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.8rem' }}>
         <button className="btn btn-ghost" style={{ padding: '0.4rem 0.8rem' }} onClick={() => setCurrentMonth(subMonths(currentMonth, 1))}>‹</button>
-        <span style={{ fontWeight: 700, fontSize: '1rem' }}>{format(currentMonth, 'MMMM yyyy')}</span>
+        <span className="month-title" style={{ fontWeight: 700, fontSize: '1.1rem' }}>{format(currentMonth, 'MMMM yyyy')}</span>
         <button className="btn btn-ghost" style={{ padding: '0.4rem 0.8rem' }} onClick={() => setCurrentMonth(addMonths(currentMonth, 1))}>›</button>
       </div>
 
@@ -202,7 +202,7 @@ export default function Availability() {
       {/* Summary */}
       {unavailableCount > 0 ? (
         <div className="card" style={{ marginBottom: '1rem' }}>
-          <div style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-dim)', marginBottom: '0.6rem' }}>
+          <div className="section-title" style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-dim)', marginBottom: '0.6rem' }}>
             Unavailable this month ({unavailableCount} day{unavailableCount !== 1 ? 's' : ''})
           </div>
           {Object.keys(pending).sort().map(dateStr => {

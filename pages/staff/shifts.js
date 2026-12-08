@@ -183,7 +183,7 @@ export default function StaffShifts() {
     <div className="container page-content">
       <div className="page-header">
         <div>
-          <div style={{ fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-dim)' }}>Welcome back</div>
+          <div className="section-title" style={{ fontSize: '0.7rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-dim)' }}>Welcome back</div>
           <h1>{profile.full_name.split(' ')[0]}</h1>
         </div>
       </div>
@@ -194,7 +194,7 @@ export default function StaffShifts() {
           style={{ marginBottom: '1rem', cursor: 'pointer', borderColor: hasUnread ? 'var(--accent)' : 'var(--border)' }}>
           <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: '0.3rem' }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '0.5rem' }}>
-              <span style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: hasUnread ? 'var(--accent)' : 'var(--text-dim)' }}>
+              <span className="section-title" style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: hasUnread ? 'var(--accent)' : 'var(--text-dim)' }}>
                 💬 Noticeboard
               </span>
               {hasUnread && <span style={{ fontSize: '0.7rem', background: 'var(--accent)', color: '#fff', borderRadius: '1rem', padding: '0.1rem 0.5rem', fontWeight: 700 }}>New</span>}
@@ -231,7 +231,7 @@ export default function StaffShifts() {
       ) : (
         Object.entries(grouped).map(([date, dayShifts]) => (
           <div key={date} style={{ marginBottom: '1.2rem' }}>
-            <div style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-dim)', marginBottom: '0.4rem' }}>
+            <div className="section-title" style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-dim)', marginBottom: '0.4rem' }}>
               {isToday(parseISO(date)) ? '📍 Today' : format(parseISO(date), 'EEEE, d MMMM')}
             </div>
             {dayShifts.map(shift => (
@@ -256,14 +256,14 @@ export default function StaffShifts() {
 
       {/* ── Team Schedule ── */}
       <div style={{ marginTop: '2rem', marginBottom: '0.6rem' }}>
-        <div style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-dim)' }}>
+        <div className="section-title" style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.1em', textTransform: 'uppercase', color: 'var(--text-dim)' }}>
           Team Schedule
         </div>
       </div>
 
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', marginBottom: '0.8rem' }}>
         <button className="btn btn-ghost" style={{ padding: '0.4rem 0.8rem' }} onClick={() => setTeamMonth(subMonths(teamMonth, 1))}>‹</button>
-        <span style={{ fontWeight: 700, fontSize: '1rem' }}>{format(teamMonth, 'MMMM yyyy')}</span>
+        <span className="month-title" style={{ fontWeight: 700, fontSize: '1.1rem' }}>{format(teamMonth, 'MMMM yyyy')}</span>
         <button className="btn btn-ghost" style={{ padding: '0.4rem 0.8rem' }} onClick={() => setTeamMonth(addMonths(teamMonth, 1))}>›</button>
       </div>
 

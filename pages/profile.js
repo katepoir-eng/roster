@@ -93,7 +93,7 @@ export default function Profile() {
       {/* Staff View Mode toggle — manager only */}
       {isReallyManager && (
         <div className="card" style={{ marginBottom: '1rem' }}>
-          <div style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-dim)', marginBottom: '0.6rem' }}>
+          <div className="section-title" style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-dim)', marginBottom: '0.6rem' }}>
             View Mode
           </div>
           <p style={{ fontSize: '0.82rem', color: 'var(--text-dim)', marginBottom: '0.8rem' }}>
@@ -112,7 +112,7 @@ export default function Profile() {
       {/* Shift preference — staff only (or manager in staff view) */}
       {(!isReallyManager || staffViewMode) && (
         <div className="card" style={{ marginBottom: '1rem' }}>
-          <div style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-dim)', marginBottom: '0.8rem' }}>
+          <div className="section-title" style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-dim)', marginBottom: '0.8rem' }}>
             Shift Preference
           </div>
           <p style={{ fontSize: '0.82rem', color: 'var(--text-dim)', marginBottom: '0.8rem' }}>
@@ -150,7 +150,7 @@ export default function Profile() {
 
       {/* Install App */}
       <div className="card" style={{ marginBottom: '1rem' }}>
-        <div style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-dim)', marginBottom: '0.6rem' }}>Install App</div>
+        <div className="section-title" style={{ fontSize: '0.75rem', fontWeight: 700, letterSpacing: '0.08em', textTransform: 'uppercase', color: 'var(--text-dim)', marginBottom: '0.6rem' }}>Install App</div>
         <p style={{ fontSize: '0.88rem', color: 'var(--text-dim)', lineHeight: 1.5 }}>
           On <strong style={{ color: 'var(--text)' }}>iPhone</strong>: tap the Share icon in Safari → "Add to Home Screen"<br />
           On <strong style={{ color: 'var(--text)' }}>Android</strong>: tap the menu (⋮) in Chrome → "Add to Home Screen"
